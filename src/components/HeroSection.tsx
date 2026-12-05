@@ -42,8 +42,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     }
   });
   const [preset, setPreset] = useState<ScenePreset>('architecture');
+  const [explode, setExplode] = useState(0);
   const [autoRotate, setAutoRotate] = useState(() => {
-    if (typeof window === 'undefined') return true;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
@@ -54,6 +55,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const engine = new ThreeSceneEngine(canvas, {
@@ -86,7 +88,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   };
 
   const handleResetView = () => {
+    setExplode(0);
     engineRef.current?.resetView();
+  };
+
+  const handleExplodeChange = (value: number) => {
+    setExplode(value);
+    engineRef.current?.setExplodeFactor(value);
   };
 
   return (
@@ -281,33 +289,57 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             </div>
 
-            {/* Scene Preset Controls */}
-            <div className="px-3 py-2.5 border-t border-white/10 bg-[#141416]/70 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10px] font-mono-code uppercase tracking-wider text-white/45">
-                View Layer:
-              </span>
-              <div className="flex items-center gap-1.5" role="group" aria-label="3D scene view presets">
-                {(
-                  [
-                    { id: 'architecture', label: 'Architecture' },
-                    { id: 'algorithms', label: 'DSA & OOP' },
-                    { id: 'fullstack', label: 'Projects' },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handlePresetChange(item.id)}
-                    aria-pressed={preset === item.id}
-                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-sm transition-colors cursor-pointer ${
-                      preset === item.id
-                        ? 'bg-[#D97736] text-black'
-                        : 'bg-[#1A1A1E] text-white/65 hover:text-white border border-white/10'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+            {/* Scene Preset & Explode Controls */}
+            <div className="px-3 py-2.5 border-t border-white/10 bg-[#141416]/70 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[10px] font-mono-code uppercase tracking-wider text-white/45">
+                  View Layer:
+                </span>
+                <div className="flex items-center gap-1.5" role="group" aria-label="3D scene view presets">
+                  {(
+                    [
+                      { id: 'architecture', label: 'Architecture' },
+                      { id: 'algorithms', label: 'DSA & OOP' },
+                      { id: 'fullstack', label: 'Projects' },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handlePresetChange(item.id)}
+                      aria-pressed={preset === item.id}
+                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-sm transition-colors cursor-pointer ${
+                        preset === item.id
+                          ? 'bg-[#D97736] text-black'
+                          : 'bg-[#1A1A1E] text-white/65 hover:text-white border border-white/10'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-1 border-t border-white/5">
+                <label
+                  htmlFor="scene-explode-range"
+                  className="text-[10px] font-mono-code uppercase tracking-wider text-white/45 shrink-0"
+                >
+                  Explode Nodes:
+                </label>
+                <input
+                  id="scene-explode-range"
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={explode}
+                  onChange={(e) => handleExplodeChange(Number(e.target.value))}
+                  className="w-full max-w-[180px] accent-[#D97736] cursor-pointer"
+                />
+                <span className="text-[10px] font-mono-code text-[#D97736] w-9 text-right">
+                  {Math.round(explode * 100)}%
+                </span>
               </div>
             </div>
           </div>

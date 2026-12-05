@@ -1,8 +1,8 @@
 /**
  * Interactive 3D Engineering Topology Scene Engine.
- * Renders a depth-sorted 3D wireframe polyhedron and modular architecture nodes
- * with pointer/touch drag rotation, inertia, keyboard nudge support, and
- * reduced-motion / canvas fallbacks.
+ * Renders a depth-sorted 3D wireframe polyhedron, 3D particle depth field,
+ * exploded satellite nodes, pointer/touch drag rotation, inertia,
+ * keyboard nudge support, and reduced-motion / canvas fallbacks.
  */
 
 export type ScenePreset = 'architecture' | 'algorithms' | 'fullstack';
@@ -23,6 +23,14 @@ interface ProjectedPoint {
 interface NodeLabel {
   vertexIndex: number;
   label: string;
+}
+
+interface Particle3D {
+  x: number;
+  y: number;
+  z: number;
+  size: number;
+  copper: boolean;
 }
 
 const PRESET_LABELS: Record<ScenePreset, NodeLabel[]> = {
@@ -89,17 +97,38 @@ function createIcosahedron(): { vertices: Vec3[]; edges: [number, number][] } {
   return { vertices, edges };
 }
 
+function createParticles(count: number): Particle3D[] {
+  const particles: Particle3D[] = [];
+  for (let i = 0; i < count; i++) {
+    // Deterministic Fibonacci-like distribution so renders stay crisp without jitter
+    const t = i / count;
+    const angle = i * 2.3999632;
+    const r = 1.15 + (i % 5) * 0.28;
+    particles.push({
+      x: Math.cos(angle) * r,
+      y: (t - 0.5) * 2.4,
+      z: Math.sin(angle) * r,
+      size: 1.1 + (i % 3) * 0.45,
+      copper: i % 3 === 0,
+    });
+  }
+  return particles;
+}
+
 export class ThreeSceneEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D | null;
   private rafId: number | null = null;
   private geometry = createIcosahedron();
+  private particles: Particle3D[] = createParticles(42);
 
   private rotX = 0.35;
   private rotY = 0.55;
   private velX = 0;
   private velY = 0;
   private zoom = 1;
+  private explodeFactor = 0;
+  private spinSpeed = 1;
   private autoRotate = true;
   private reducedMotion = false;
   private preset: ScenePreset = 'architecture';
@@ -141,6 +170,17 @@ export class ThreeSceneEngine {
     }
   }
 
+  public setExplodeFactor(factor: number): void {
+    this.explodeFactor = Math.max(0, Math.min(1, factor));
+    if (this.reducedMotion) {
+      this.renderFrame();
+    }
+  }
+
+  public setSpinSpeed(speed: number): void {
+    this.spinSpeed = Math.max(0.25, Math.min(2.5, speed));
+  }
+
   public setAutoRotate(enabled: boolean): void {
     this.autoRotate = this.reducedMotion ? false : enabled;
   }
@@ -151,6 +191,8 @@ export class ThreeSceneEngine {
     this.velX = 0;
     this.velY = 0;
     this.zoom = 1;
+    this.explodeFactor = 0;
+    this.spinSpeed = 1;
     this.renderFrame();
   }
 
@@ -238,22 +280,20 @@ export class ThreeSceneEngine {
     }
   }
 
-  private project(v: Vec3, width: number, height: number): ProjectedPoint {
-    const cosY = Math.cos(this.rotY);
-    const sinY = Math.sin(this.rotY);
+  private project(v: Vec3, width: number, height: number, yawOffset = 0): ProjectedPoint {
+    const cosY = Math.cos(this.rotY + yawOffset);
+    const sinY = Math.sin(this.rotY + yawOffset);
     const cosX = Math.cos(this.rotX);
     const sinX = Math.sin(this.rotX);
 
-    // Rotate around Y
     const x1 = v.x * cosY - v.z * sinY;
     const z1 = v.z * cosY + v.x * sinY;
 
-    // Rotate around X
     const y2 = v.y * cosX - z1 * sinX;
     const z2 = z1 * cosX + v.y * sinX;
 
     const cameraDistance = 3.2;
-    const scale = (Math.min(width, height) * 0.31 * this.zoom) / (cameraDistance - z2);
+    const scale = (Math.min(width, height) * 0.3 * this.zoom) / (cameraDistance - z2);
 
     return {
       x: width / 2 + x1 * scale,
@@ -288,6 +328,18 @@ export class ThreeSceneEngine {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
+    // Ambient 3D particle field
+    for (const pt of this.particles) {
+      const p = this.project(pt, width, height, -this.rotY * 0.45);
+      const alpha = Math.max(0.12, Math.min(0.55, (p.z + 1.6) / 3.2));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, pt.size, 0, Math.PI * 2);
+      ctx.fillStyle = pt.copper
+        ? `rgba(217, 119, 54, ${alpha.toFixed(2)})`
+        : `rgba(240, 240, 242, ${(alpha * 0.65).toFixed(2)})`;
+      ctx.fill();
+    }
+
     // Outer orbital ring
     ctx.save();
     ctx.beginPath();
@@ -298,7 +350,14 @@ export class ThreeSceneEngine {
     ctx.stroke();
     ctx.restore();
 
-    const projected = this.geometry.vertices.map((v) => this.project(v, width, height));
+    const radialScale = 1 + this.explodeFactor * 0.38;
+    const projected = this.geometry.vertices.map((v) =>
+      this.project(
+        { x: v.x * radialScale, y: v.y * radialScale, z: v.z * radialScale },
+        width,
+        height
+      )
+    );
 
     // Depth-sort edges
     const sortedEdges = [...this.geometry.edges]
@@ -325,7 +384,7 @@ export class ThreeSceneEngine {
       ctx.stroke();
     }
 
-    // Draw inner core cube/octahedron pulse lines
+    // Inner octahedron core (stays anchored while outer shell explodes)
     const coreVerts: Vec3[] = [
       { x: 0.42, y: 0, z: 0 },
       { x: -0.42, y: 0, z: 0 },
@@ -333,7 +392,7 @@ export class ThreeSceneEngine {
       { x: 0, y: -0.42, z: 0 },
       { x: 0, y: 0, z: 0.42 },
       { x: 0, y: 0, z: -0.42 },
-    ].map((c) => this.project(c, width, height) as unknown as Vec3);
+    ].map((c) => this.project(c, width, height, -this.rotY * 0.35) as unknown as Vec3);
 
     const coreEdges: [number, number][] = [
       [0, 2], [0, 3], [0, 4], [0, 5],
@@ -346,7 +405,7 @@ export class ThreeSceneEngine {
       ctx.moveTo(coreVerts[a].x, coreVerts[a].y);
       ctx.lineTo(coreVerts[b].x, coreVerts[b].y);
     }
-    ctx.strokeStyle = 'rgba(217, 119, 54, 0.35)';
+    ctx.strokeStyle = 'rgba(217, 119, 54, 0.4)';
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -403,8 +462,8 @@ export class ThreeSceneEngine {
   private loop = () => {
     if (!this.isDragging) {
       if (this.autoRotate) {
-        this.rotY += 0.0045;
-        this.rotX += 0.0012;
+        this.rotY += 0.0045 * this.spinSpeed;
+        this.rotX += 0.0012 * this.spinSpeed;
       }
       this.rotY += this.velY;
       this.rotX += this.velX;
