@@ -28,6 +28,7 @@ export const HERO_DATA = {
   location: 'Coimbatore, Tamil Nadu, India',
   institution: 'Coimbatore Institute of Technology (CIT)',
   program: 'M.Sc. Software Systems (3rd Year)',
+  phone: '+91 9789645766',
   email: 'sbalajiarjun@gmail.com',
   github: 'https://github.com/Arjunbalaji123',
   linkedin: 'https://www.linkedin.com/in/arjun-balaji-s-288b9331b/',
@@ -67,6 +68,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     subtitle: 'Core languages for algorithms, systems, and web engineering',
     items: [
       { name: 'Python', context: 'Scripting & algorithmic problem-solving' },
+      { name: 'Java', context: 'Object-oriented design & core programming' },
       { name: 'C', context: 'Memory fundamentals & procedural systems' },
       { name: 'C++', context: 'Data Structures, Algorithms & OOP' },
       { name: 'JavaScript', context: 'Interactive browser & server logic' },
@@ -109,7 +111,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     title: 'Tools and Platforms',
     subtitle: 'Version control, collaboration, and containerization',
     items: [
-      { name: 'GitHub', context: 'Version control, branching & code hosting' },
+      { name: 'Git', context: 'Local commits, branching & history workflows' },
+      { name: 'GitHub', context: 'Version control, pull requests & code hosting' },
       { name: 'Docker', context: 'Containerized runtime environments' },
     ],
   },
@@ -313,6 +316,14 @@ export const ENGINEERING_PILLARS: EngineeringPillar[] = [
 
 export const ACHIEVEMENTS_DATA: AchievementItem[] = [
   {
+    id: 'sih',
+    title: 'Smart India Hackathon (SIH) — 2025 & 2026',
+    category: 'National Hackathon',
+    highlight: '2025 & 2026',
+    description:
+      'Participated in national-level problem-solving challenges at Smart India Hackathon.',
+  },
+  {
     id: 'edutunter',
     title: 'Edutunter – Hackathon Finalist',
     category: 'Hackathon Recognition',
@@ -343,6 +354,14 @@ export const ACHIEVEMENTS_DATA: AchievementItem[] = [
     highlight: 'District Runner-up',
     description:
       'Earned District-Level Runner-up recognition.',
+  },
+  {
+    id: 'cricket',
+    title: 'Cricket – CIT Alumni Trophy',
+    category: 'Inter-College Athletics',
+    highlight: 'Runner-up',
+    description:
+      'Earned Runner-up recognition in the CIT Alumni Trophy cricket tournament.',
   },
 ];
 

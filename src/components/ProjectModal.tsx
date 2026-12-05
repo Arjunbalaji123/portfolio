@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import type { Project } from '../types';
+import { useModalFocusTrap } from '../utils/useModalFocusTrap';
 import {
   X,
   Calendar,
@@ -27,6 +28,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   onClose,
   onOpenContact,
 }) => {
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(Boolean(project), modalRef);
+
   return (
     <AnimatePresence>
       {project && (
@@ -47,6 +51,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
           {/* Modal Container */}
           <motion.div
+            ref={modalRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}

@@ -1,5 +1,6 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { ArrowUp } from 'lucide-react';
 import { HeaderBanner } from './components/HeaderBanner';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
@@ -26,6 +27,7 @@ export function App() {
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isAudioMuted, setIsAudioMuted] = useState(() => audioSynth.isMuted());
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -55,12 +57,21 @@ export function App() {
     Boolean(selectedProject) || isContactOpen || isResumeOpen || isShortcutsOpen;
 
   useEffect(() => {
-    if (!hasOpenModal) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
+    if (hasOpenModal) {
+      if (document.activeElement instanceof HTMLElement) {
+        lastFocusedRef.current = document.activeElement;
+      }
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = previousOverflow;
+      };
+    }
+
+    if (lastFocusedRef.current && typeof lastFocusedRef.current.focus === 'function') {
+      lastFocusedRef.current.focus();
+      lastFocusedRef.current = null;
+    }
   }, [hasOpenModal]);
 
   const { activeSection, scrollProgress, scrollToSection } = useScrollEngine({
@@ -84,6 +95,8 @@ export function App() {
       showToast('Opened printable resume preview');
     }
   };
+
+  const showBackToTop = scrollProgress > 0.14 && !hasOpenModal;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -110,6 +123,7 @@ export function App() {
 
           <main id="main-content">
             <HeroSection
+              scrollProgress={scrollProgress}
               onNavigate={scrollToSection}
               onDownloadResume={handleDownloadResume}
               onPreviewResume={() => setIsResumeOpen(true)}
@@ -134,6 +148,21 @@ export function App() {
             onShowToast={showToast}
           />
         </div>
+
+        {/* Floating Back to Top Button */}
+        <button
+          type="button"
+          onClick={() => scrollToSection('home')}
+          aria-label="Back to top"
+          title="Back to top"
+          className={`fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-[#1A1A1E] border border-[#D97736]/60 text-[#D97736] hover:bg-[#D97736] hover:text-black shadow-2xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
+            showBackToTop
+              ? 'opacity-100 translate-y-0 pointer-events-auto'
+              : 'opacity-0 translate-y-3 pointer-events-none'
+          }`}
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
 
         {/* Interactive Modals */}
         <ProjectModal

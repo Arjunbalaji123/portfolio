@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Menu, X, Volume2, VolumeX, Keyboard, Terminal } from 'lucide-react';
 import { NAV_ITEMS } from '../data/portfolioData';
 import type { NavSectionId } from '../types';
@@ -23,6 +23,19 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({
   onOpenShortcuts,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        mobileToggleRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const handleLinkClick = (id: NavSectionId) => {
     setMobileMenuOpen(false);
@@ -120,6 +133,7 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({
           </button>
 
           <button
+            ref={mobileToggleRef}
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}

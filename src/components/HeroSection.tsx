@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import { HERO_DATA } from '../data/portfolioData';
 import type { NavSectionId } from '../types';
-import { ThreeSceneEngine, type ScenePreset } from '../engines/threeScene';
+import { ThreeSceneEngine, type ScenePreset, type SceneMaterial } from '../engines/threeScene';
 import { audioSynth } from '../engines/audioSynth';
 
 interface HeroSectionProps {
+  scrollProgress: number;
   onNavigate: (id: NavSectionId) => void;
   onDownloadResume: () => void;
   onPreviewResume: () => void;
@@ -26,6 +27,7 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
+  scrollProgress,
   onNavigate,
   onDownloadResume,
   onPreviewResume,
@@ -33,6 +35,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<ThreeSceneEngine | null>(null);
+  const fpsRef = useRef<HTMLSpanElement | null>(null);
   const [sceneSupported] = useState(() => {
     if (typeof document === 'undefined') return true;
     try {
@@ -42,7 +45,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     }
   });
   const [preset, setPreset] = useState<ScenePreset>('architecture');
+  const [material, setMaterial] = useState<SceneMaterial>('copper');
   const [explode, setExplode] = useState(0);
+  const [spinSpeed, setSpinSpeed] = useState(1);
   const [autoRotate, setAutoRotate] = useState(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,6 +66,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     const engine = new ThreeSceneEngine(canvas, {
       reducedMotion: prefersReducedMotion,
       onDragFeedback: (delta) => audioSynth.playSceneDragTone(delta),
+      onFpsUpdate: (fps) => {
+        if (fpsRef.current) {
+          fpsRef.current.textContent = `${fps} FPS`;
+        }
+      },
     });
 
     if (!engine.isSupported()) {
@@ -75,10 +85,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     };
   }, [sceneSupported]);
 
+  useEffect(() => {
+    engineRef.current?.updateScroll(scrollProgress);
+  }, [scrollProgress]);
+
   const handlePresetChange = (next: ScenePreset) => {
     setPreset(next);
     engineRef.current?.setPreset(next);
     audioSynth.playNavigationTone(next === 'architecture' ? 0 : next === 'algorithms' ? 2 : 4);
+  };
+
+  const handleMaterialChange = (next: SceneMaterial) => {
+    setMaterial(next);
+    engineRef.current?.setMaterial(next);
+    audioSynth.playNavigationTone(next === 'copper' ? 1 : next === 'wireframe' ? 3 : next === 'hologram' ? 5 : 7);
+  };
+
+  const handleSpinSpeedChange = (next: number) => {
+    setSpinSpeed(next);
+    engineRef.current?.setSpinSpeed(next);
   };
 
   const handleToggleAutoRotate = () => {
@@ -89,6 +114,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   const handleResetView = () => {
     setExplode(0);
+    setSpinSpeed(1);
+    setMaterial('copper');
     engineRef.current?.resetView();
   };
 
@@ -209,6 +236,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <span>Interactive 3D System Graph</span>
               </div>
               <div className="flex items-center gap-1">
+                <span
+                  ref={fpsRef}
+                  className="text-[10px] font-mono-code text-white/45 px-1.5 hidden sm:inline"
+                  title="Scene frame rate"
+                >
+                  {autoRotate ? '60 FPS' : 'Static'}
+                </span>
                 <button
                   type="button"
                   onClick={() => engineRef.current?.adjustZoom(0.1)}
@@ -249,7 +283,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* Canvas Container */}
-            <div className="relative h-[300px] sm:h-[340px] w-full bg-[#121215]">
+            <div className="relative h-[290px] sm:h-[320px] w-full bg-[#121215]">
               {sceneSupported ? (
                 <canvas
                   ref={canvasRef}
@@ -289,7 +323,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             </div>
 
-            {/* Scene Preset & Explode Controls */}
+            {/* Scene Preset, Material, Spin & Explode Controls */}
             <div className="px-3 py-2.5 border-t border-white/10 bg-[#141416]/70 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[10px] font-mono-code uppercase tracking-wider text-white/45">
@@ -320,7 +354,55 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 pt-1 border-t border-white/5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/5">
+                <span className="text-[10px] font-mono-code uppercase tracking-wider text-white/45">
+                  Theme / Speed:
+                </span>
+                <div className="flex flex-wrap items-center gap-1">
+                  {(
+                    [
+                      { id: 'copper', label: 'Copper' },
+                      { id: 'wireframe', label: 'Cyan' },
+                      { id: 'hologram', label: 'Violet' },
+                      { id: 'gold', label: 'Amber' },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => handleMaterialChange(m.id)}
+                      aria-pressed={material === m.id}
+                      aria-label={`Set 3D theme ${m.label}`}
+                      className={`px-2 py-0.5 text-[10px] font-mono-code rounded-sm transition-colors cursor-pointer ${
+                        material === m.id
+                          ? 'bg-white text-black font-semibold'
+                          : 'bg-[#1A1A1E] text-white/60 hover:text-white border border-white/10'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                  <span className="text-white/15 px-0.5" aria-hidden="true">|</span>
+                  {[0.5, 1, 2].map((spd) => (
+                    <button
+                      key={spd}
+                      type="button"
+                      onClick={() => handleSpinSpeedChange(spd)}
+                      aria-pressed={spinSpeed === spd}
+                      aria-label={`Set 3D spin speed ${spd}x`}
+                      className={`px-1.5 py-0.5 text-[10px] font-mono-code rounded-sm transition-colors cursor-pointer ${
+                        spinSpeed === spd
+                          ? 'bg-[#D97736]/25 text-[#D97736] border border-[#D97736]/50'
+                          : 'bg-[#1A1A1E] text-white/55 hover:text-white border border-white/10'
+                      }`}
+                    >
+                      {spd}x
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-white/5">
                 <label
                   htmlFor="scene-explode-range"
                   className="text-[10px] font-mono-code uppercase tracking-wider text-white/45 shrink-0"

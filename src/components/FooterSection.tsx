@@ -1,7 +1,7 @@
 import React from 'react';
 import { HERO_DATA } from '../data/portfolioData';
 import { QRCodeSVG } from 'qrcode.react';
-import { Mail, Copy, ArrowUpRight, ArrowUp, ExternalLink, Send } from 'lucide-react';
+import { Mail, Phone, Copy, ArrowUpRight, ArrowUp, ExternalLink, Send } from 'lucide-react';
 
 interface FooterSectionProps {
   onOpenContact: () => void;
@@ -11,12 +11,12 @@ interface FooterSectionProps {
 const CURRENT_YEAR = new Date().getFullYear();
 
 export const FooterSection: React.FC<FooterSectionProps> = ({ onOpenContact, onShowToast }) => {
-  const handleCopyEmail = () => {
+  const handleCopyText = (value: string, label: string) => {
     if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(HERO_DATA.email);
-      onShowToast(`Copied email: ${HERO_DATA.email}`);
+      void navigator.clipboard.writeText(value);
+      onShowToast(`Copied ${label}: ${value}`);
     } else {
-      onShowToast(`Email: ${HERO_DATA.email}`);
+      onShowToast(`${label}: ${value}`);
     }
   };
 
@@ -98,9 +98,28 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ onOpenContact, onS
             </a>
             <button
               type="button"
-              onClick={handleCopyEmail}
+              onClick={() => handleCopyText(HERO_DATA.email, 'email')}
               aria-label="Copy email address"
               title="Copy email address"
+              className="p-1.5 text-white/50 hover:text-white hover:bg-white/5 rounded-sm cursor-pointer shrink-0"
+            >
+              <Copy className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 p-3 bg-[#1A1A1E] border border-white/10 rounded-sm">
+            <a
+              href={`tel:${HERO_DATA.phone.replace(/\s+/g, '')}`}
+              className="flex items-center gap-3 text-white hover:text-[#D97736] transition-colors truncate"
+            >
+              <Phone className="w-4 h-4 text-[#D97736] shrink-0" />
+              <span className="truncate font-mono-code text-xs">{HERO_DATA.phone}</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => handleCopyText(HERO_DATA.phone, 'phone')}
+              aria-label="Copy phone number"
+              title="Copy phone number"
               className="p-1.5 text-white/50 hover:text-white hover:bg-white/5 rounded-sm cursor-pointer shrink-0"
             >
               <Copy className="w-3.5 h-3.5" />

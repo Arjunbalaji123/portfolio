@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Keyboard } from 'lucide-react';
 import { NAV_ITEMS } from '../data/portfolioData';
+import { useModalFocusTrap } from '../utils/useModalFocusTrap';
 
 interface ShortcutsModalProps {
   isOpen: boolean;
@@ -9,6 +10,9 @@ interface ShortcutsModalProps {
 }
 
 export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose }) => {
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(isOpen, modalRef);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -27,6 +31,8 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ isOpen, onClose 
           />
 
           <motion.div
+            ref={modalRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}

@@ -1,13 +1,15 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Award, Medal, Shield, Trophy } from 'lucide-react';
+import { Award, Medal, Shield, Sparkles, Target, Trophy } from 'lucide-react';
 import { ACHIEVEMENTS_DATA } from '../data/portfolioData';
 
 const achievementIcons: Record<string, React.ReactNode> = {
+  sih: <Sparkles className="w-5 h-5 text-[#D97736]" />,
   edutunter: <Trophy className="w-5 h-5 text-[#D97736]" />,
   innovatex: <Award className="w-5 h-5 text-[#D97736]" />,
   ncc: <Shield className="w-5 h-5 text-[#D97736]" />,
   badminton: <Medal className="w-5 h-5 text-[#D97736]" />,
+  cricket: <Target className="w-5 h-5 text-[#D97736]" />,
 };
 
 export const AchievementsSection: React.FC = () => {

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X, Send, Mail, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { HERO_DATA } from '../data/portfolioData';
+import { useModalFocusTrap } from '../utils/useModalFocusTrap';
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -22,6 +23,8 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(isOpen, modalRef);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,6 +106,8 @@ export const ContactModal: React.FC<ContactModalProps> = ({
           />
 
           <motion.div
+            ref={modalRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}

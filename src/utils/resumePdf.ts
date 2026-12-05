@@ -49,99 +49,99 @@ export function buildResumePdfBlob(): Blob {
   const items: TextLine[] = [
     {
       text: 'ARJUN BALAJI S',
-      size: 20,
+      size: 19,
       font: 'F2',
       color: [0.1, 0.1, 0.12],
-      lineHeight: 22,
+      lineHeight: 20,
     },
     {
       text: 'Aspiring Software Development Engineer | Full Stack Developer',
-      size: 10.5,
+      size: 10,
       font: 'F2',
       color: [0.75, 0.36, 0.16],
-      lineHeight: 15,
+      lineHeight: 13.5,
     },
     {
-      text: 'Email: sbalajiarjun@gmail.com | GitHub: github.com/Arjunbalaji123 | LinkedIn: linkedin.com/in/arjun-balaji-s-288b9331b',
-      size: 8.5,
+      text: '+91 9789645766 | sbalajiarjun@gmail.com | github.com/Arjunbalaji123 | linkedin.com/in/arjun-balaji-s-288b9331b',
+      size: 8.3,
       font: 'F1',
       color: [0.3, 0.3, 0.35],
-      lineHeight: 14,
+      lineHeight: 13,
       ruleAfter: true,
     },
     {
       text: 'SUMMARY',
-      size: 11,
+      size: 10.5,
       font: 'F2',
       color: [0.75, 0.36, 0.16],
-      gapBefore: 8,
-      lineHeight: 14,
+      gapBefore: 6,
+      lineHeight: 13,
     },
   ];
 
   const summary =
     'Third-year M.Sc. Software Systems student at Coimbatore Institute of Technology (CIT), passionate about software engineering, problem-solving, and building efficient, reliable, and meaningful applications. Experienced in developing full-stack applications with React, Angular, Node.js, Express.js, PostgreSQL, and MySQL.';
-  for (const line of wrapText(summary, 94)) {
-    items.push({ text: line, size: 9.2, font: 'F1', color: [0.18, 0.18, 0.2], lineHeight: 12.5 });
+  for (const line of wrapText(summary, 96)) {
+    items.push({ text: line, size: 9, font: 'F1', color: [0.18, 0.18, 0.2], lineHeight: 11.8 });
   }
 
   items.push({
     text: 'EDUCATION',
-    size: 11,
+    size: 10.5,
     font: 'F2',
     color: [0.75, 0.36, 0.16],
-    gapBefore: 9,
-    lineHeight: 14,
+    gapBefore: 7,
+    lineHeight: 13,
   });
   items.push({
     text: 'M.Sc. Software Systems - Coimbatore Institute of Technology (CIT) | CGPA: 7.93',
-    size: 9.2,
+    size: 9,
     font: 'F2',
     color: [0.12, 0.12, 0.15],
-    lineHeight: 12.5,
+    lineHeight: 11.8,
   });
   items.push({
     text: 'Higher Secondary Certificate (Class XII) - Vidhya Vikashni | 86%',
-    size: 9.2,
+    size: 9,
     font: 'F1',
     color: [0.22, 0.22, 0.25],
-    lineHeight: 12.5,
+    lineHeight: 11.8,
   });
   items.push({
     text: 'Secondary School Leaving Certificate (Class X) - Vidhya Vikashni | 81%',
-    size: 9.2,
+    size: 9,
     font: 'F1',
     color: [0.22, 0.22, 0.25],
-    lineHeight: 12.5,
+    lineHeight: 11.8,
     ruleAfter: true,
   });
 
   items.push({
     text: 'TECHNICAL SKILLS',
-    size: 11,
+    size: 10.5,
     font: 'F2',
     color: [0.75, 0.36, 0.16],
-    gapBefore: 9,
-    lineHeight: 14,
+    gapBefore: 7,
+    lineHeight: 13,
   });
   const skillRows = [
-    'Programming Languages: Python, C, C++, JavaScript, TypeScript',
+    'Programming Languages: Python, Java, C, C++, JavaScript, TypeScript',
     'Frontend Development: HTML, CSS, React, Angular, Bootstrap',
     'Backend Development: Node.js, Express.js, REST APIs',
     'Database Management: MySQL, PostgreSQL',
-    'Tools and Platforms: GitHub, Docker',
+    'Tools and Platforms: Git, GitHub, Docker',
   ];
   for (const row of skillRows) {
-    items.push({ text: row, size: 9.2, font: 'F1', color: [0.18, 0.18, 0.2], lineHeight: 12.5 });
+    items.push({ text: row, size: 9, font: 'F1', color: [0.18, 0.18, 0.2], lineHeight: 11.8 });
   }
 
   items.push({
     text: 'FEATURED PROJECTS',
-    size: 11,
+    size: 10.5,
     font: 'F2',
     color: [0.75, 0.36, 0.16],
-    gapBefore: 9,
-    lineHeight: 14,
+    gapBefore: 7,
+    lineHeight: 13,
   });
 
   const projects = [
@@ -169,25 +169,25 @@ export function buildResumePdfBlob(): Blob {
   ];
 
   for (const p of projects) {
-    for (const line of wrapText(p.title, 90)) {
+    for (const line of wrapText(p.title, 92)) {
       items.push({
         text: line,
-        size: 9.2,
+        size: 9,
         font: 'F2',
         color: [0.12, 0.12, 0.15],
-        gapBefore: 3,
-        lineHeight: 12,
+        gapBefore: 2.5,
+        lineHeight: 11.5,
       });
     }
     for (const b of p.bullets) {
-      for (const line of wrapText(b, 92)) {
+      for (const line of wrapText(b, 94)) {
         items.push({
           text: line,
-          size: 8.8,
+          size: 8.6,
           font: 'F1',
           color: [0.22, 0.22, 0.25],
           indent: 8,
-          lineHeight: 11.5,
+          lineHeight: 11,
         });
       }
     }
@@ -195,38 +195,39 @@ export function buildResumePdfBlob(): Blob {
 
   items.push({
     text: 'ACHIEVEMENTS & RECOGNITION',
-    size: 11,
+    size: 10.5,
     font: 'F2',
     color: [0.75, 0.36, 0.16],
-    gapBefore: 9,
-    lineHeight: 14,
+    gapBefore: 7,
+    lineHeight: 13,
   });
   const achievements = [
+    '- Smart India Hackathon (SIH) - 2025 & 2026: Participated in national-level problem-solving challenges.',
     '- Edutunter - Hackathon Finalist: Advanced to the final round among 250 participating teams by developing and presenting a technical solution to a real-world problem.',
     '- Innovatex - Second-Round Selection: Advanced to the second round through innovative problem-solving and technical project development.',
     '- NCC - A Certificate Holder: Achieved Lance Corporal rank and secured 2nd rank in school.',
     '- Ball Badminton - District-Level Player: Earned District-Level Runner-up recognition.',
+    '- Cricket - CIT Alumni Trophy: Earned Runner-up recognition in the CIT Alumni Trophy tournament.',
   ];
   for (const ach of achievements) {
-    for (const line of wrapText(ach, 94)) {
+    for (const line of wrapText(ach, 96)) {
       items.push({
         text: line,
-        size: 8.8,
+        size: 8.6,
         font: 'F1',
         color: [0.2, 0.2, 0.24],
-        lineHeight: 11.5,
+        lineHeight: 11,
       });
     }
   }
 
-  // Build PDF content stream
-  let y = 758;
-  const left = 46;
+  let y = 762;
+  const left = 44;
   const ops: string[] = [];
 
   for (const item of items) {
     if (item.gapBefore) y -= item.gapBefore;
-    if (y < 42) break;
+    if (y < 36) break;
     const x = left + (item.indent ?? 0);
     const [r, g, b] = item.color;
     ops.push('BT');
@@ -235,13 +236,13 @@ export function buildResumePdfBlob(): Blob {
     ops.push(`1 0 0 1 ${x} ${y} Tm`);
     ops.push(`(${escapePdfText(item.text)}) Tj`);
     ops.push('ET');
-    y -= item.lineHeight ?? item.size + 3;
+    y -= item.lineHeight ?? item.size + 2.5;
 
     if (item.ruleAfter) {
       ops.push('0.82 0.82 0.85 RG');
       ops.push('0.6 w');
-      ops.push(`${left} ${y + 3} m 566 ${y + 3} l S`);
-      y -= 5;
+      ops.push(`${left} ${y + 3} m 568 ${y + 3} l S`);
+      y -= 4;
     }
   }
 

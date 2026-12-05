@@ -1,11 +1,13 @@
 /**
  * Interactive 3D Engineering Topology Scene Engine.
  * Renders a depth-sorted 3D wireframe polyhedron, 3D particle depth field,
+ * peripheral floating shapes, material styles, scroll-linked depth scrub,
  * exploded satellite nodes, pointer/touch drag rotation, inertia,
  * keyboard nudge support, and reduced-motion / canvas fallbacks.
  */
 
 export type ScenePreset = 'architecture' | 'algorithms' | 'fullstack';
+export type SceneMaterial = 'copper' | 'wireframe' | 'hologram' | 'gold';
 
 interface Vec3 {
   x: number;
@@ -30,8 +32,55 @@ interface Particle3D {
   y: number;
   z: number;
   size: number;
-  copper: boolean;
+  accent: boolean;
 }
+
+interface FloatingShape {
+  orbitRadius: number;
+  angleOffset: number;
+  yBase: number;
+  size: number;
+}
+
+const MATERIAL_PALETTES: Record<
+  SceneMaterial,
+  {
+    primaryRgb: string;
+    secondaryRgb: string;
+    glowRgb: string;
+    nodeHex: string;
+    labelBorderRgb: string;
+  }
+> = {
+  copper: {
+    primaryRgb: '217, 119, 54',
+    secondaryRgb: '240, 240, 242',
+    glowRgb: '217, 119, 54',
+    nodeHex: '#D97736',
+    labelBorderRgb: '217, 119, 54',
+  },
+  wireframe: {
+    primaryRgb: '6, 182, 212',
+    secondaryRgb: '148, 163, 184',
+    glowRgb: '6, 182, 212',
+    nodeHex: '#06B6D4',
+    labelBorderRgb: '6, 182, 212',
+  },
+  hologram: {
+    primaryRgb: '168, 85, 247',
+    secondaryRgb: '96, 165, 250',
+    glowRgb: '168, 85, 247',
+    nodeHex: '#A855F7',
+    labelBorderRgb: '168, 85, 247',
+  },
+  gold: {
+    primaryRgb: '245, 158, 11',
+    secondaryRgb: '254, 243, 199',
+    glowRgb: '245, 158, 11',
+    nodeHex: '#F59E0B',
+    labelBorderRgb: '245, 158, 11',
+  },
+};
 
 const PRESET_LABELS: Record<ScenePreset, NodeLabel[]> = {
   architecture: [
@@ -47,8 +96,8 @@ const PRESET_LABELS: Record<ScenePreset, NodeLabel[]> = {
     { vertexIndex: 2, label: 'Hash Maps' },
     { vertexIndex: 5, label: 'O(log n) Search' },
     { vertexIndex: 7, label: 'OOP Design' },
-    { vertexIndex: 9, label: 'C++ / Python' },
-    { vertexIndex: 11, label: 'TypeScript' },
+    { vertexIndex: 9, label: 'C++ / Java' },
+    { vertexIndex: 11, label: 'Python / TS' },
   ],
   fullstack: [
     { vertexIndex: 0, label: 'SKILLPROOF' },
@@ -100,7 +149,6 @@ function createIcosahedron(): { vertices: Vec3[]; edges: [number, number][] } {
 function createParticles(count: number): Particle3D[] {
   const particles: Particle3D[] = [];
   for (let i = 0; i < count; i++) {
-    // Deterministic Fibonacci-like distribution so renders stay crisp without jitter
     const t = i / count;
     const angle = i * 2.3999632;
     const r = 1.15 + (i % 5) * 0.28;
@@ -109,39 +157,56 @@ function createParticles(count: number): Particle3D[] {
       y: (t - 0.5) * 2.4,
       z: Math.sin(angle) * r,
       size: 1.1 + (i % 3) * 0.45,
-      copper: i % 3 === 0,
+      accent: i % 3 === 0,
     });
   }
   return particles;
 }
+
+const FLOATING_SHAPES: FloatingShape[] = [
+  { orbitRadius: 1.48, angleOffset: 0.4, yBase: -0.55, size: 0.14 },
+  { orbitRadius: 1.56, angleOffset: 2.1, yBase: 0.6, size: 0.12 },
+  { orbitRadius: 1.44, angleOffset: 3.9, yBase: 0.35, size: 0.13 },
+  { orbitRadius: 1.52, angleOffset: 5.2, yBase: -0.45, size: 0.11 },
+];
 
 export class ThreeSceneEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D | null;
   private rafId: number | null = null;
   private geometry = createIcosahedron();
-  private particles: Particle3D[] = createParticles(42);
+  private particles: Particle3D[] = createParticles(48);
 
   private rotX = 0.35;
   private rotY = 0.55;
   private velX = 0;
   private velY = 0;
   private zoom = 1;
+  private scrollProgress = 0;
   private explodeFactor = 0;
   private spinSpeed = 1;
   private autoRotate = true;
   private reducedMotion = false;
   private preset: ScenePreset = 'architecture';
+  private material: SceneMaterial = 'copper';
 
   private isDragging = false;
   private lastX = 0;
   private lastY = 0;
   private resizeObserver: ResizeObserver | null = null;
   private onDragFeedback?: (delta: number) => void;
+  private onFpsUpdate?: (fps: number) => void;
+
+  private frameCount = 0;
+  private lastFpsSample = typeof performance !== 'undefined' ? performance.now() : 0;
 
   constructor(
     canvas: HTMLCanvasElement,
-    options?: { reducedMotion?: boolean; onDragFeedback?: (delta: number) => void }
+    options?: {
+      reducedMotion?: boolean;
+      onDragFeedback?: (delta: number) => void;
+      onFpsUpdate?: (fps: number) => void;
+    }
   ) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
@@ -150,6 +215,7 @@ export class ThreeSceneEngine {
       this.autoRotate = false;
     }
     this.onDragFeedback = options?.onDragFeedback;
+    this.onFpsUpdate = options?.onFpsUpdate;
     this.bindEvents();
     this.resize();
     this.renderFrame();
@@ -170,6 +236,13 @@ export class ThreeSceneEngine {
     }
   }
 
+  public setMaterial(material: SceneMaterial): void {
+    this.material = material;
+    if (this.reducedMotion) {
+      this.renderFrame();
+    }
+  }
+
   public setExplodeFactor(factor: number): void {
     this.explodeFactor = Math.max(0, Math.min(1, factor));
     if (this.reducedMotion) {
@@ -179,6 +252,13 @@ export class ThreeSceneEngine {
 
   public setSpinSpeed(speed: number): void {
     this.spinSpeed = Math.max(0.25, Math.min(2.5, speed));
+  }
+
+  public updateScroll(progress: number): void {
+    this.scrollProgress = Math.max(0, Math.min(1, progress));
+    if (this.reducedMotion) {
+      this.renderFrame();
+    }
   }
 
   public setAutoRotate(enabled: boolean): void {
@@ -193,6 +273,7 @@ export class ThreeSceneEngine {
     this.zoom = 1;
     this.explodeFactor = 0;
     this.spinSpeed = 1;
+    this.material = 'copper';
     this.renderFrame();
   }
 
@@ -281,10 +362,12 @@ export class ThreeSceneEngine {
   }
 
   private project(v: Vec3, width: number, height: number, yawOffset = 0): ProjectedPoint {
-    const cosY = Math.cos(this.rotY + yawOffset);
-    const sinY = Math.sin(this.rotY + yawOffset);
-    const cosX = Math.cos(this.rotX);
-    const sinX = Math.sin(this.rotX);
+    const effectiveYaw = this.rotY + yawOffset + this.scrollProgress * 0.65;
+    const effectivePitch = this.rotX + this.scrollProgress * 0.18;
+    const cosY = Math.cos(effectiveYaw);
+    const sinY = Math.sin(effectiveYaw);
+    const cosX = Math.cos(effectivePitch);
+    const sinX = Math.sin(effectivePitch);
 
     const x1 = v.x * cosY - v.z * sinY;
     const z1 = v.z * cosY + v.x * sinY;
@@ -292,7 +375,7 @@ export class ThreeSceneEngine {
     const y2 = v.y * cosX - z1 * sinX;
     const z2 = z1 * cosX + v.y * sinX;
 
-    const cameraDistance = 3.2;
+    const cameraDistance = 3.2 - this.scrollProgress * 0.35;
     const scale = (Math.min(width, height) * 0.3 * this.zoom) / (cameraDistance - z2);
 
     return {
@@ -303,10 +386,45 @@ export class ThreeSceneEngine {
     };
   }
 
+  private drawFloatingOctahedron(
+    ctx: CanvasRenderingContext2D,
+    center: Vec3,
+    size: number,
+    width: number,
+    height: number,
+    palette: (typeof MATERIAL_PALETTES)[SceneMaterial]
+  ): void {
+    const offsets: Vec3[] = [
+      { x: size, y: 0, z: 0 },
+      { x: -size, y: 0, z: 0 },
+      { x: 0, y: size, z: 0 },
+      { x: 0, y: -size, z: 0 },
+      { x: 0, y: 0, z: size },
+      { x: 0, y: 0, z: -size },
+    ];
+    const pts = offsets.map((o) =>
+      this.project({ x: center.x + o.x, y: center.y + o.y, z: center.z + o.z }, width, height, 0.25)
+    );
+    const edges: [number, number][] = [
+      [0, 2], [0, 3], [0, 4], [0, 5],
+      [1, 2], [1, 3], [1, 4], [1, 5],
+      [2, 4], [4, 3], [3, 5], [5, 2],
+    ];
+    ctx.beginPath();
+    for (const [a, b] of edges) {
+      ctx.moveTo(pts[a].x, pts[a].y);
+      ctx.lineTo(pts[b].x, pts[b].y);
+    }
+    ctx.strokeStyle = `rgba(${palette.primaryRgb}, 0.32)`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
   private renderFrame(): void {
     const ctx = this.ctx;
     if (!ctx) return;
 
+    const palette = MATERIAL_PALETTES[this.material];
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const width = this.canvas.width / dpr;
     const height = this.canvas.height / dpr;
@@ -322,8 +440,8 @@ export class ThreeSceneEngine {
       height / 2,
       Math.min(width, height) * 0.48
     );
-    grad.addColorStop(0, 'rgba(217, 119, 54, 0.14)');
-    grad.addColorStop(0.6, 'rgba(217, 119, 54, 0.03)');
+    grad.addColorStop(0, `rgba(${palette.glowRgb}, 0.15)`);
+    grad.addColorStop(0.6, `rgba(${palette.glowRgb}, 0.03)`);
     grad.addColorStop(1, 'rgba(20, 20, 22, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
@@ -334,10 +452,20 @@ export class ThreeSceneEngine {
       const alpha = Math.max(0.12, Math.min(0.55, (p.z + 1.6) / 3.2));
       ctx.beginPath();
       ctx.arc(p.x, p.y, pt.size, 0, Math.PI * 2);
-      ctx.fillStyle = pt.copper
-        ? `rgba(217, 119, 54, ${alpha.toFixed(2)})`
-        : `rgba(240, 240, 242, ${(alpha * 0.65).toFixed(2)})`;
+      ctx.fillStyle = pt.accent
+        ? `rgba(${palette.primaryRgb}, ${alpha.toFixed(2)})`
+        : `rgba(${palette.secondaryRgb}, ${(alpha * 0.6).toFixed(2)})`;
       ctx.fill();
+    }
+
+    // Peripheral floating geometric shapes
+    for (const shape of FLOATING_SHAPES) {
+      const center: Vec3 = {
+        x: Math.cos(shape.angleOffset + this.rotY * 0.35) * shape.orbitRadius,
+        y: shape.yBase,
+        z: Math.sin(shape.angleOffset + this.rotY * 0.35) * shape.orbitRadius,
+      };
+      this.drawFloatingOctahedron(ctx, center, shape.size, width, height, palette);
     }
 
     // Outer orbital ring
@@ -371,15 +499,15 @@ export class ThreeSceneEngine {
     for (const edge of sortedEdges) {
       const p1 = projected[edge.a];
       const p2 = projected[edge.b];
-      const alpha = Math.max(0.14, Math.min(0.75, (edge.depth + 1.2) / 2.2));
+      const alpha = Math.max(0.14, Math.min(0.78, (edge.depth + 1.2) / 2.2));
 
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
       ctx.strokeStyle =
-        edge.depth > 0.15
-          ? `rgba(217, 119, 54, ${alpha.toFixed(2)})`
-          : `rgba(240, 240, 242, ${(alpha * 0.45).toFixed(2)})`;
+        edge.depth > 0.15 || this.material === 'wireframe'
+          ? `rgba(${palette.primaryRgb}, ${alpha.toFixed(2)})`
+          : `rgba(${palette.secondaryRgb}, ${(alpha * 0.45).toFixed(2)})`;
       ctx.lineWidth = edge.depth > 0.15 ? 1.5 : 1;
       ctx.stroke();
     }
@@ -405,7 +533,7 @@ export class ThreeSceneEngine {
       ctx.moveTo(coreVerts[a].x, coreVerts[a].y);
       ctx.lineTo(coreVerts[b].x, coreVerts[b].y);
     }
-    ctx.strokeStyle = 'rgba(217, 119, 54, 0.4)';
+    ctx.strokeStyle = `rgba(${palette.primaryRgb}, 0.42)`;
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -426,7 +554,11 @@ export class ThreeSceneEngine {
 
       ctx.beginPath();
       ctx.arc(v.x, v.y, label ? radius + 1.5 : radius, 0, Math.PI * 2);
-      ctx.fillStyle = label ? '#D97736' : isFront ? '#F0F0F2' : 'rgba(240, 240, 242, 0.35)';
+      ctx.fillStyle = label
+        ? palette.nodeHex
+        : isFront
+          ? '#F0F0F2'
+          : 'rgba(240, 240, 242, 0.35)';
       ctx.fill();
 
       if (label && v.z > -0.35) {
@@ -440,7 +572,7 @@ export class ThreeSceneEngine {
         const offsetY = -10;
 
         ctx.fillStyle = 'rgba(20, 20, 22, 0.88)';
-        ctx.strokeStyle = 'rgba(217, 119, 54, 0.55)';
+        ctx.strokeStyle = `rgba(${palette.labelBorderRgb}, 0.55)`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         if (typeof ctx.roundRect === 'function') {
@@ -460,6 +592,15 @@ export class ThreeSceneEngine {
   }
 
   private loop = () => {
+    this.frameCount++;
+    const now = typeof performance !== 'undefined' ? performance.now() : 0;
+    if (this.onFpsUpdate && now - this.lastFpsSample >= 1000) {
+      const measured = Math.round((this.frameCount * 1000) / (now - this.lastFpsSample));
+      this.onFpsUpdate(measured);
+      this.frameCount = 0;
+      this.lastFpsSample = now;
+    }
+
     if (!this.isDragging) {
       if (this.autoRotate) {
         this.rotY += 0.0045 * this.spinSpeed;

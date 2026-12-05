@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Download, Printer, Mail, ExternalLink } from 'lucide-react';
+import { useModalFocusTrap } from '../utils/useModalFocusTrap';
+import { X, Download, Printer, Mail, Phone, ExternalLink } from 'lucide-react';
 import {
   HERO_DATA,
   EDUCATION_DATA,
@@ -20,6 +21,9 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
   onClose,
   onDownloadPdf,
 }) => {
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(isOpen, modalRef);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -38,6 +42,8 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
           />
 
           <motion.div
+            ref={modalRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
@@ -98,6 +104,13 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                   >
                     <Mail className="w-3.5 h-3.5" />
                     <span>{HERO_DATA.email}</span>
+                  </a>
+                  <a
+                    href={`tel:${HERO_DATA.phone.replace(/\s+/g, '')}`}
+                    className="inline-flex items-center gap-1 hover:text-[#D97736]"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>{HERO_DATA.phone}</span>
                   </a>
                   <a
                     href={HERO_DATA.github}
