@@ -71,6 +71,23 @@
   position: relative;
 }
 
+/* Custom 3D holographic radar cursor overlay (only active after JS init) */
+html.radar-cursor-active,
+html.radar-cursor-active * {
+  cursor: none !important;
+}
+
+.radar-cursor-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 2147483647;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.14s ease;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

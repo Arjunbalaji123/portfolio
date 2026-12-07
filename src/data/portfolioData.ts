@@ -154,7 +154,8 @@ export const PROJECTS_DATA: Project[] = [
       'Certification tracking and structured database-driven CRUD workflows',
       'RESTful API integration between React frontend and PostgreSQL backend',
     ],
-    repositoryNote: 'Source repository available on GitHub profile or upon recruiter request.',
+    githubUrl: 'https://github.com/Arjunbalaji123/SkillProof',
+    repositoryNote: 'Source repository hosted at github.com/Arjunbalaji123/SkillProof',
   },
   {
     id: 'drop',
@@ -191,7 +192,8 @@ export const PROJECTS_DATA: Project[] = [
       'Authentication flow with CAPTCHA verification and reactive form validation',
       'Responsive grid and form UI styled with Bootstrap',
     ],
-    repositoryNote: 'Source repository available on GitHub profile or upon recruiter request.',
+    githubUrl: 'https://github.com/Arjunbalaji123/Angular-Storage-Management',
+    repositoryNote: 'Source repository hosted at github.com/Arjunbalaji123/Angular-Storage-Management',
   },
   {
     id: 'aether',
@@ -227,7 +229,9 @@ export const PROJECTS_DATA: Project[] = [
       'Favorites collection management and archive browsing controls',
       'Responsive UI layout engineered for mobile, tablet, and desktop screens',
     ],
-    repositoryNote: 'Source repository available on GitHub profile or upon recruiter request.',
+    githubUrl: 'https://github.com/Arjunbalaji123/AETHER-Interactive-Digital-Museum-of-the-Future',
+    repositoryNote:
+      'Source repository hosted at github.com/Arjunbalaji123/AETHER-Interactive-Digital-Museum-of-the-Future',
   },
 ];
 

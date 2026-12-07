@@ -202,8 +202,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     rel="noreferrer noopener"
                     className="px-4 py-2.5 bg-[#1A1A1E] hover:bg-white hover:text-black border border-white/15 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 rounded-sm transition-colors"
                   >
-                    <FolderGit2 className="w-4 h-4" />
-                    <span>Repository</span>
+                    <FolderGit2 className="w-4 h-4 text-[#D97736]" />
+                    <span>View GitHub Repository</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 ) : (

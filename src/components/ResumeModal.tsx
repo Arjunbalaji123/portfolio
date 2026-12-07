@@ -188,9 +188,22 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({
                 </h4>
                 {PROJECTS_DATA.map((p) => (
                   <div key={p.id} className="space-y-1">
-                    <p className="text-xs sm:text-sm font-bold text-white">
-                      {p.title} — <span className="font-normal text-white/75">{p.subtitle}</span>
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs sm:text-sm font-bold text-white">
+                        {p.title} — <span className="font-normal text-white/75">{p.subtitle}</span>
+                      </p>
+                      {p.githubUrl && (
+                        <a
+                          href={p.githubUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="inline-flex items-center gap-1 text-[11px] font-mono-code text-[#D97736] hover:underline"
+                        >
+                          <span>GitHub Repo</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
                     <p className="text-[11px] font-mono-code text-[#D97736]">
                       {p.technologies.join(' · ')}
                     </p>

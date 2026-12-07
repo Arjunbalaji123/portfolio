@@ -146,21 +146,24 @@ export function buildResumePdfBlob(): Blob {
 
   const projects = [
     {
-      title: 'SKILLPROOF - Skill Verification & Portfolio Platform (React, Node.js, Express.js, PostgreSQL, JWT, REST APIs)',
+      title: 'SKILLPROOF - Skill Verification & Portfolio Platform | github.com/Arjunbalaji123/SkillProof',
+      tech: 'React, Node.js, Express.js, PostgreSQL, JWT, REST APIs',
       bullets: [
         '- Developed a full-stack platform for skill verification and professional portfolio management, implementing authentication, REST APIs, and PostgreSQL-based user and assessment management.',
         '- Built project verification and certification tracking features to help users manage and showcase their verified skills.',
       ],
     },
     {
-      title: 'DROP - Peer-to-Peer Storage Marketplace (Angular, TypeScript, Bootstrap, Angular Signals, Angular Router)',
+      title: 'DROP - Peer-to-Peer Storage Marketplace | github.com/Arjunbalaji123/Angular-Storage-Management',
+      tech: 'Angular, TypeScript, Bootstrap, Angular Signals, Angular Router',
       bullets: [
         '- Developed a responsive peer-to-peer storage marketplace using Angular and TypeScript.',
         '- Implemented application routing, authentication, CAPTCHA verification, reactive form validation, search, and filtering functionality using Angular Signals.',
       ],
     },
     {
-      title: 'AETHER - Interactive Digital Museum of the Future (HTML, CSS, JavaScript, Responsive Web Design)',
+      title: 'AETHER - Interactive Digital Museum | github.com/Arjunbalaji123/AETHER-Interactive-Digital-Museum-of-the-Future',
+      tech: 'HTML, CSS, JavaScript, Responsive Web Design',
       bullets: [
         '- Developed an interactive digital museum featuring digital exhibitions, timelines, favorites, and archive browsing.',
         '- Implemented dynamic user interactions and responsive UI components using JavaScript, HTML, and CSS.',
@@ -169,25 +172,32 @@ export function buildResumePdfBlob(): Blob {
   ];
 
   for (const p of projects) {
-    for (const line of wrapText(p.title, 92)) {
+    for (const line of wrapText(p.title, 96)) {
       items.push({
         text: line,
-        size: 9,
+        size: 8.8,
         font: 'F2',
         color: [0.12, 0.12, 0.15],
-        gapBefore: 2.5,
-        lineHeight: 11.5,
+        gapBefore: 2,
+        lineHeight: 10.8,
       });
     }
+    items.push({
+      text: p.tech,
+      size: 8.2,
+      font: 'F1',
+      color: [0.65, 0.32, 0.14],
+      lineHeight: 10.2,
+    });
     for (const b of p.bullets) {
-      for (const line of wrapText(b, 94)) {
+      for (const line of wrapText(b, 96)) {
         items.push({
           text: line,
-          size: 8.6,
+          size: 8.4,
           font: 'F1',
           color: [0.22, 0.22, 0.25],
           indent: 8,
-          lineHeight: 11,
+          lineHeight: 10.4,
         });
       }
     }

@@ -43,19 +43,32 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
             </span>
             <div className="flex flex-col gap-2">
               {PROJECTS_DATA.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => onSelectProject(p)}
-                  className="text-left px-3 py-2 bg-[#1A1A1E] hover:border-[#D97736] border border-white/10 rounded-sm flex items-center justify-between text-xs transition-colors cursor-pointer group"
-                >
-                  <span className="font-semibold text-white group-hover:text-[#D97736] transition-colors">
-                    {p.number} · {p.title}
-                  </span>
-                  <span className="text-[11px] font-mono-code text-white/45">
-                    {p.year}
-                  </span>
-                </button>
+                <div key={p.id} className="flex items-stretch gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectProject(p)}
+                    className="flex-1 text-left px-3 py-2 bg-[#1A1A1E] hover:border-[#D97736] border border-white/10 rounded-sm flex items-center justify-between text-xs transition-colors cursor-pointer group"
+                  >
+                    <span className="font-semibold text-white group-hover:text-[#D97736] transition-colors">
+                      {p.number} · {p.title}
+                    </span>
+                    <span className="text-[11px] font-mono-code text-white/45">
+                      {p.year}
+                    </span>
+                  </button>
+                  {p.githubUrl && (
+                    <a
+                      href={p.githubUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      aria-label={`Open ${p.title} GitHub repository`}
+                      title={`Open ${p.title} GitHub repository`}
+                      className="px-2.5 bg-[#1A1A1E] hover:bg-[#D97736] hover:text-black hover:border-[#D97736] text-white/75 border border-white/10 rounded-sm flex items-center justify-center transition-colors shrink-0"
+                    >
+                      <FolderGit2 className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
               ))}
             </div>
           </div>
@@ -77,6 +90,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
           {PROJECTS_DATA.map((project, idx) => (
             <motion.article
               key={project.id}
+              data-radar-zone="project"
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
@@ -86,6 +100,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
               {/* Interactive Preview Trigger */}
               <button
                 type="button"
+                data-radar-preview="true"
                 onClick={() => onSelectProject(project)}
                 aria-label={`Open project details for ${project.title}`}
                 className="md:col-span-5 aspect-[16/10] md:aspect-auto md:min-h-[250px] block text-left border-b md:border-b-0 md:border-r border-white/10 cursor-pointer focus-visible:outline-offset-[-2px]"
@@ -144,15 +159,29 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
                     ))}
                   </div>
 
-                  <div className="pt-3 border-t border-white/10">
+                  <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => onSelectProject(project)}
-                      className="w-full py-2.5 px-4 bg-[#141416] hover:bg-[#D97736] text-white hover:text-black border border-white/15 hover:border-[#D97736] text-xs font-bold uppercase tracking-wider rounded-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                      className="flex-1 py-2.5 px-4 bg-[#141416] hover:bg-[#D97736] text-white hover:text-black border border-white/15 hover:border-[#D97736] text-xs font-bold uppercase tracking-wider rounded-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span>View Architecture &amp; Details</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
+
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        aria-label={`View ${project.title} GitHub repository`}
+                        className="py-2.5 px-4 bg-[#141416] hover:bg-white hover:text-black text-white/85 border border-white/15 text-xs font-bold uppercase tracking-wider rounded-sm transition-colors inline-flex items-center justify-center gap-2 shrink-0"
+                      >
+                        <FolderGit2 className="w-3.5 h-3.5 text-[#D97736]" />
+                        <span>GitHub Repo</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
