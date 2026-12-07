@@ -24,7 +24,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ onOpenContact, onS
     <footer
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative w-full px-4 sm:px-8 py-12 md:py-16 bg-[#141416]"
+      className="relative w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-12 md:py-16 bg-[#141416]"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-white/10 pb-12">
         {/* Left Column: Contact CTA */}

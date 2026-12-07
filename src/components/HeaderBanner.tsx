@@ -52,7 +52,7 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({
         />
       </div>
 
-      <div className="px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+      <div className="px-4 sm:px-8 lg:px-12 xl:px-16 py-3.5 flex items-center justify-between gap-4">
         {/* Brand Identity */}
         <a
           href="#home"

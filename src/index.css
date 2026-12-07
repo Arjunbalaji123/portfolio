@@ -3,7 +3,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 5rem;
+    box-sizing: border-box;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -13,10 +20,13 @@
   }
 
   body {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #0E0E10;
+    background-color: #141416;
     color: #F0F0F2;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   :focus-visible {
@@ -41,6 +51,24 @@
 
 .border-editorial {
   border-color: rgba(255, 255, 255, 0.11);
+}
+
+/* Sticky description panel on desktop (>= 1024px); normal flow on mobile/small tablets */
+.description-panel {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .description-panel {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+    height: fit-content;
+  }
+}
+
+.content-panel {
+  position: relative;
 }
 
 /* Custom scrollbar */

@@ -100,7 +100,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#0E0E10] py-2 sm:py-6 px-2 sm:px-4 md:px-6 flex justify-center font-sans text-[#F0F0F2]">
+      <div className="relative w-full min-h-screen bg-[#141416] m-0 p-0 font-sans text-[#F0F0F2]">
         {/* Skip to content link for keyboard accessibility */}
         <a
           href="#main-content"
@@ -109,8 +109,8 @@ export function App() {
           Skip to main content
         </a>
 
-        {/* Main Portfolio Shell */}
-        <div className="relative w-full max-w-[1280px] bg-[#141416] text-[#F0F0F2] border border-white/10 shadow-2xl overflow-x-clip rounded-sm paper-texture-dark">
+        {/* Main Full-Width Portfolio Shell */}
+        <div className="relative w-full min-h-screen bg-[#141416] text-[#F0F0F2] paper-texture-dark">
           <HeaderBanner
             activeSection={activeSection}
             scrollProgress={scrollProgress}

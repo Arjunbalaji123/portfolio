@@ -128,9 +128,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       id="home"
       aria-labelledby="hero-heading"
-      className="relative w-full border-b border-editorial px-4 sm:px-8 py-10 md:py-16 bg-[#141416]"
+      className="relative w-full border-b border-editorial px-4 sm:px-8 lg:px-12 xl:px-16 py-10 md:py-16 xl:py-20 bg-[#141416]"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-center">
         {/* Left Column: Engineering Identity & CTAs */}
         <div className="lg:col-span-7 space-y-6">
           <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#1A1A1E] border border-white/10 text-[11px] font-mono-code text-white/80">
@@ -283,7 +283,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* Canvas Container */}
-            <div className="relative h-[290px] sm:h-[320px] w-full bg-[#121215]">
+            <div className="relative h-[290px] sm:h-[340px] xl:h-[380px] w-full bg-[#121215]">
               {sceneSupported ? (
                 <canvas
                   ref={canvasRef}
